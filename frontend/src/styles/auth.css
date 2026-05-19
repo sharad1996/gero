@@ -1,0 +1,212 @@
+/* Shared full-screen auth background (login hub + all login/register pages) */
+.auth-hub-page,
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  margin: 0;
+  background-image: url('https://images.unsplash.com/photo-1607082349566-187342175e2f?w=1920&q=80');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.auth-hub-page::before,
+.auth-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(19, 25, 33, 0.82), rgba(35, 47, 62, 0.75));
+  z-index: 0;
+}
+
+.auth-hub-page > *,
+.auth-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-hub-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(420px, 100%);
+}
+
+.auth-hub-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 2rem 1.75rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.auth-hub-card h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.65rem;
+  text-align: center;
+}
+
+.auth-hub-card .auth-subtitle {
+  text-align: center;
+  color: var(--color-text-muted);
+  margin: 0 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.auth-hub-actions {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.auth-hub-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: background 0.15s ease, border-color 0.15s ease;
+  text-align: center;
+}
+
+.auth-hub-btn:hover {
+  background: #f7fafa;
+  border-color: var(--color-teal);
+}
+
+.auth-hub-btn.primary {
+  background: linear-gradient(180deg, #f7dfa5, var(--color-accent));
+  border-color: #a88734;
+}
+
+.auth-hub-btn.primary:hover {
+  filter: brightness(0.97);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.auth-form-card {
+  width: min(440px, 100%);
+  background: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.auth-form-card h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+}
+
+.auth-form-card .auth-form-lead {
+  margin: 0 0 1.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.auth-form input,
+.auth-form textarea,
+.auth-form select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  background: #fff;
+  color: var(--color-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-form input:focus,
+.auth-form textarea:focus,
+.auth-form select:focus {
+  outline: none;
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 3px rgba(0, 113, 133, 0.15);
+}
+
+.auth-form button[type='submit'] {
+  margin-top: 0.5rem;
+  width: 100%;
+  padding: 0.7rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  background: linear-gradient(180deg, #f7dfa5, var(--color-accent));
+  color: var(--color-text);
+}
+
+.auth-form button[type='submit']:hover {
+  filter: brightness(0.97);
+}
+
+.auth-footer-link {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.auth-footer-link a {
+  color: var(--color-link);
+  font-weight: 600;
+}
+
+.auth-footer-link a:hover {
+  text-decoration: underline;
+}
+
+.auth-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.auth-badge.admin {
+  background: #e8f4fd;
+  color: #007185;
+}
+
+.auth-badge.user {
+  background: var(--color-accent-soft);
+  color: #c45500;
+}

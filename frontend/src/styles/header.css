@@ -1,0 +1,144 @@
+.app-header {
+  background: var(--color-header-top);
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.header-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #fff;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, var(--color-accent), #febd69);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--color-header-top);
+}
+
+.logo-wrap h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.logo-wrap p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #ccc;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.header-nav a {
+  padding: 0.45rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: #fff;
+  transition: background 0.15s ease;
+}
+
+.header-nav a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.header-nav a.active {
+  background: rgba(255, 153, 0, 0.25);
+  font-weight: 600;
+}
+
+.nav-cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  position: relative;
+}
+
+.header-cart-badge {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-nav .ghost-btn {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+.header-nav .ghost-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.header-user-greet {
+  font-size: 0.85rem;
+  color: #ddd;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
+
+.header-subnav {
+  background: var(--color-header-nav);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.header-subnav-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0.4rem 1rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.header-subnav a {
+  color: #fff;
+  font-size: 0.85rem;
+  padding: 0.2rem 0;
+}
+
+.header-subnav a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-user-greet {
+    display: none;
+  }
+}

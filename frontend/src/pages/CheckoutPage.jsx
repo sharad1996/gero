@@ -1,0 +1,138 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
+import { PAYMENT_OPTIONS } from '../constants/paymentOptions';
+import '../styles/checkout.css';
+
+const ADDRESS_KEY = 'shipping_address';
+
+function CheckoutPage({ token, onCartChange }) {
+  const navigate = useNavigate();
+  const [cart, setCart] = useState({ items: [], total: 0, count: 0 });
+  const [address, setAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+    setAddress(sessionStorage.getItem(ADDRESS_KEY) || '');
+    (async () => {
+      try {
+        const data = await api.getCart(token);
+        setCart({ items: data.items || [], total: data.total ?? 0, count: data.count ?? 0 });
+      } catch (err) {
+        setError(err.message);
+      }
+    })();
+  }, [token]);
+
+  const handleCheckout = async (event) => {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+    if (!address.trim()) {
+      setError('Shipping address is required');
+      return;
+    }
+    if (!cart.items.length) {
+      setError('Your cart is empty');
+      return;
+    }
+    setBusy(true);
+    try {
+      await new Promise((r) => setTimeout(r, 450));
+      const data = await api.checkout(token, { address: address.trim(), paymentMethod });
+      sessionStorage.setItem(ADDRESS_KEY, address.trim());
+      setMessage(data.message || 'Order placed successfully');
+      onCartChange?.();
+      setTimeout(() => navigate('/orders'), 800);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!cart.items.length && !message) {
+    return (
+      <section className="checkout-page main-content">
+        <h1 className="page-title">Checkout</h1>
+        <p className="muted">Your cart is empty. <Link to="/shop">Go to shop</Link></p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="checkout-page main-content">
+      <h1 className="page-title">Payment</h1>
+      <p className="page-lead">Choose a payment method. This is a local demo — no real charges.</p>
+      {message && <p className="ok-text flash-msg">{message}</p>}
+      {error && <p className="error-text flash-msg">{error}</p>}
+
+      <form className="checkout-layout" onSubmit={handleCheckout}>
+        <div className="checkout-panel">
+          <h3>Payment method</h3>
+          <fieldset className="payment-fieldset">
+            <legend className="sr-only">Payment method</legend>
+            {PAYMENT_OPTIONS.map((opt) => (
+              <label key={opt.value} className={`payment-option ${paymentMethod === opt.value ? 'active' : ''}`}>
+                <input
+                  type="radio"
+                  name="pay"
+                  value={opt.value}
+                  checked={paymentMethod === opt.value}
+                  onChange={() => setPaymentMethod(opt.value)}
+                />
+                <div>
+                  <span className="payment-label">{opt.label}</span>
+                  <span className="muted small">{opt.hint}</span>
+                </div>
+              </label>
+            ))}
+          </fieldset>
+          <label htmlFor="checkout-address">Delivery address</label>
+          <textarea
+            id="checkout-address"
+            className="address-input"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="Full address"
+          />
+        </div>
+
+        <aside className="checkout-panel">
+          <h3>Order summary</h3>
+          <ul className="muted small" style={{ paddingLeft: '1.1rem', margin: '0 0 1rem' }}>
+            {cart.items.map((line) => (
+              <li key={line.productId}>
+                {line.title} × {line.quantity}
+              </li>
+            ))}
+          </ul>
+          <div className="checkout-total-box">
+            <div className="row">
+              <span>Items</span>
+              <span>{cart.count}</span>
+            </div>
+            <div className="row grand">
+              <span>Total</span>
+              <strong>₹ {cart.total.toLocaleString('en-IN')}</strong>
+            </div>
+          </div>
+          <div className="checkout-actions">
+            <Link to="/cart" className="secondary-btn">
+              Back to cart
+            </Link>
+            <button type="submit" className="primary-btn" disabled={busy}>
+              {busy ? 'Processing…' : 'Place order'}
+            </button>
+          </div>
+        </aside>
+      </form>
+    </section>
+  );
+}
+
+export default CheckoutPage;
