@@ -1,15 +1,27 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { isTokenValid } from '../utils/session';
 import '../styles/auth.css';
 
 const initialLogin = { organizationCode: '', email: '', password: '' };
 
-function AdminLoginPage({ onAuthSuccess }) {
+function AdminLoginPage({ onAuthSuccess, session }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [loginData, setLoginData] = useState(initialLogin);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  const alreadyAdmin =
+    session?.token && session?.user?.role === 'admin' && isTokenValid(session.token);
+
+  if (alreadyAdmin) {
+    const from = location.state?.from;
+    const dest =
+      from && typeof from === 'string' && from.startsWith('/admin') ? from : '/admin/dashboard';
+    return <Navigate to={dest} replace />;
+  }
 
   const submitLogin = async (event) => {
     event.preventDefault();
@@ -19,7 +31,10 @@ function AdminLoginPage({ onAuthSuccess }) {
       const result = await api.adminLogin(loginData);
       onAuthSuccess({ ...result.user, role: 'admin' }, result.token);
       setMessage(result.message);
-      navigate('/admin/dashboard');
+      const from = location.state?.from;
+      navigate(
+        from && typeof from === 'string' && from.startsWith('/admin') ? from : '/admin/dashboard'
+      );
     } catch (err) {
       setError(err.message);
     }
@@ -30,6 +45,9 @@ function AdminLoginPage({ onAuthSuccess }) {
       <div className="auth-form-card">
         <span className="auth-badge admin">Admin</span>
         <h2>Admin Login</h2>
+        {location.state?.wrongRole && (
+          <p className="error-text flash-msg">This page is for customers. Use user login to shop.</p>
+        )}
         <p className="auth-form-lead">
           Sign in with your organization code and admin credentials to manage your catalog.
         </p>
@@ -64,9 +82,6 @@ function AdminLoginPage({ onAuthSuccess }) {
           />
           <button type="submit">Sign in as Admin</button>
         </form>
-        <p className="auth-footer-link">
-          New organization? <Link to="/admin/register">Register as Admin</Link>
-        </p>
         <p className="auth-footer-link">
           <Link to="/login">← Back to account options</Link>
         </p>

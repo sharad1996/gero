@@ -21,9 +21,6 @@ function LoginHubPage() {
           <div className="auth-divider">or create account</div>
 
           <div className="auth-hub-actions">
-            <Link to="/admin/register" className="auth-hub-btn">
-              Register as Admin
-            </Link>
             <Link to="/user/register" className="auth-hub-btn">
               Register as User
             </Link>

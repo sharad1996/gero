@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import {
-  CHARACTER_OPTIONS,
-  COLOR_OPTIONS,
-  FABRIC_OPTIONS,
-  PATTERN_COVERAGE,
-  PATTERN_OPTIONS,
-  PRODUCT_TYPES,
-  SIZES,
-} from '../../store/constants';
+
+const STATE_KEYS = {
+  size: 'size',
+  color: 'color',
+  fabric: 'fabric',
+  character: 'character',
+  pattern: 'pattern',
+  patternCoverage: 'patternCoverage',
+  productType: 'productType',
+  category: 'category',
+  price: 'maxPrice',
+};
 
 function FilterSection({ title, openDefault = true, children }) {
   const [open, setOpen] = useState(openDefault);
@@ -22,13 +25,119 @@ function FilterSection({ title, openDefault = true, children }) {
   );
 }
 
-function ShopFilters({ filters, onChange, hidden, onToggleHide }) {
+function renderFilterBody(filter, filters, set, toggleArrayValue) {
+  const stateKey = STATE_KEYS[filter.key] || filter.key;
+
+  if (filter.filterType === 'checkbox_grid' && Array.isArray(filter.options)) {
+    return (
+      <div className="filter-size-grid">
+        {filter.options.map((size) => (
+          <label key={size} className="filter-size-item">
+            <input
+              type="checkbox"
+              checked={filters[stateKey] === size}
+              onChange={() => toggleArrayValue(stateKey, size)}
+            />
+            <span>{size}</span>
+          </label>
+        ))}
+      </div>
+    );
+  }
+
+  if (filter.filterType === 'price_range') {
+    const opts = filter.options || { min: 0, max: 2000, step: 50 };
+    const max = Number(opts.max) || 2000;
+    return (
+      <div className="filter-price">
+        <input
+          type="range"
+          min={opts.min ?? 0}
+          max={max}
+          step={opts.step ?? 50}
+          value={filters.maxPrice || max}
+          onChange={(e) => set('maxPrice', e.target.value)}
+        />
+        <div className="filter-price-labels">
+          <span>₹{Number(opts.min ?? 0).toLocaleString('en-IN')}</span>
+          <span>₹{Number(filters.maxPrice || max).toLocaleString('en-IN')}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (filter.filterType === 'color_swatches' && Array.isArray(filter.options)) {
+    return (
+      <ul className="filter-color-list">
+        {filter.options.map((c) => (
+          <li key={c.name}>
+            <label className="filter-color-row">
+              <span className="filter-color-swatch" style={{ background: c.hex }} />
+              <span>{c.name}</span>
+              <input
+                type="checkbox"
+                className="filter-checkbox-right"
+                checked={filters.color === c.name}
+                onChange={() => toggleArrayValue('color', c.name)}
+              />
+            </label>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (filter.filterType === 'category_radio' && Array.isArray(filter.options)) {
+    return (
+      <ul className="filter-check-list">
+        {filter.options.map((cat) => (
+          <li key={cat.value || 'all'}>
+            <label>
+              <span>{cat.label}</span>
+              <input
+                type="radio"
+                name="category"
+                checked={filters.category === cat.value}
+                onChange={() => set('category', cat.value)}
+              />
+            </label>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (Array.isArray(filter.options)) {
+    return (
+      <ul className="filter-check-list">
+        {filter.options.map((opt) => (
+          <li key={opt}>
+            <label>
+              <span>{opt}</span>
+              <input
+                type="checkbox"
+                checked={filters[stateKey] === opt}
+                onChange={() => toggleArrayValue(stateKey, opt)}
+              />
+            </label>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  return null;
+}
+
+function ShopFilters({ filters, onChange, hidden, onToggleHide, filterConfig = [] }) {
   const set = (key, value) => onChange({ ...filters, [key]: value });
 
   const toggleArrayValue = (key, value) => {
     const current = filters[key] || '';
     set(key, current === value ? '' : value);
   };
+
+  const activeFilters = filterConfig.length ? filterConfig : [];
 
   return (
     <aside className={`shop-filters ${hidden ? 'collapsed' : ''}`}>
@@ -46,167 +155,16 @@ function ShopFilters({ filters, onChange, hidden, onToggleHide }) {
 
       {!hidden && (
         <>
-          <FilterSection title="Size">
-            <div className="filter-size-grid">
-              {SIZES.map((size) => (
-                <label key={size} className="filter-size-item">
-                  <input
-                    type="checkbox"
-                    checked={filters.size === size}
-                    onChange={() => toggleArrayValue('size', size)}
-                  />
-                  <span>{size}</span>
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-
-          <FilterSection title="Price">
-            <div className="filter-price">
-              <input
-                type="range"
-                min="0"
-                max="2000"
-                step="50"
-                value={filters.maxPrice || 2000}
-                onChange={(e) => set('maxPrice', e.target.value)}
-              />
-              <div className="filter-price-labels">
-                <span>₹0</span>
-                <span>₹{Number(filters.maxPrice || 2000).toLocaleString('en-IN')}</span>
-              </div>
-            </div>
-          </FilterSection>
-
-          <FilterSection title="Color">
-            <ul className="filter-color-list">
-              {COLOR_OPTIONS.map((c) => (
-                <li key={c.name}>
-                  <label className="filter-color-row">
-                    <span className="filter-color-swatch" style={{ background: c.hex }} />
-                    <span>{c.name}</span>
-                    <input
-                      type="checkbox"
-                      className="filter-checkbox-right"
-                      checked={filters.color === c.name}
-                      onChange={() => toggleArrayValue('color', c.name)}
-                    />
-                  </label>
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="filter-show-more">
-              Show more
-            </button>
-          </FilterSection>
-
-          <FilterSection title="Fabric">
-            <ul className="filter-check-list">
-              {FABRIC_OPTIONS.map((f) => (
-                <li key={f}>
-                  <label>
-                    <span>{f}</span>
-                    <input
-                      type="checkbox"
-                      checked={filters.fabric === f}
-                      onChange={() => toggleArrayValue('fabric', f)}
-                    />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </FilterSection>
-
-          <FilterSection title="Character">
-            <ul className="filter-check-list">
-              {CHARACTER_OPTIONS.map((c) => (
-                <li key={c}>
-                  <label>
-                    <span>{c}</span>
-                    <input
-                      type="checkbox"
-                      checked={filters.character === c}
-                      onChange={() => toggleArrayValue('character', c)}
-                    />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </FilterSection>
-
-          <FilterSection title="Pattern">
-            <ul className="filter-check-list">
-              {PATTERN_OPTIONS.map((p) => (
-                <li key={p}>
-                  <label>
-                    <span>{p}</span>
-                    <input
-                      type="checkbox"
-                      checked={filters.pattern === p}
-                      onChange={() => toggleArrayValue('pattern', p)}
-                    />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </FilterSection>
-
-          <FilterSection title="Pattern coverage">
-            <ul className="filter-check-list">
-              {PATTERN_COVERAGE.map((p) => (
-                <li key={p}>
-                  <label>
-                    <span>{p}</span>
-                    <input
-                      type="checkbox"
-                      checked={filters.patternCoverage === p}
-                      onChange={() => toggleArrayValue('patternCoverage', p)}
-                    />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </FilterSection>
-
-          <FilterSection title="Product type">
-            <ul className="filter-check-list">
-              {PRODUCT_TYPES.map((t) => (
-                <li key={t}>
-                  <label>
-                    <span>{t}</span>
-                    <input
-                      type="checkbox"
-                      checked={filters.productType === t}
-                      onChange={() => toggleArrayValue('productType', t)}
-                    />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </FilterSection>
-
-          <FilterSection title="Category">
-            <ul className="filter-check-list">
-              {[
-                { value: '', label: 'All' },
-                { value: 'mens', label: "Men's" },
-                { value: 'womens', label: "Women's" },
-                { value: 'kids', label: 'Kids' },
-              ].map((cat) => (
-                <li key={cat.value || 'all'}>
-                  <label>
-                    <span>{cat.label}</span>
-                    <input
-                      type="radio"
-                      name="category"
-                      checked={filters.category === cat.value}
-                      onChange={() => set('category', cat.value)}
-                    />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </FilterSection>
+          {activeFilters.map((filter) => (
+            <FilterSection key={filter.key} title={filter.label || filter.key}>
+              {renderFilterBody(filter, filters, set, toggleArrayValue)}
+            </FilterSection>
+          ))}
+          {!activeFilters.length && (
+            <p className="store-empty" style={{ padding: '1rem', fontSize: '0.85rem' }}>
+              No filters configured. Ask your admin to set up shop filters.
+            </p>
+          )}
         </>
       )}
     </aside>

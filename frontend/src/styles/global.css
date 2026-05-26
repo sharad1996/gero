@@ -27,7 +27,7 @@ a {
 .main-content {
   flex: 1;
   width: 100%;
-  max-width: var(--max-width);
+  max-width: 100%;
   margin: 0 auto;
   padding: 1.25rem 1rem 2rem;
 }
@@ -91,14 +91,14 @@ a {
   font-size: 0.95rem;
   border: none;
   cursor: pointer;
-  background: linear-gradient(180deg, #f7dfa5, var(--color-accent));
-  color: var(--color-text);
-  box-shadow: 0 2px 5px rgba(213, 217, 217, 0.5);
-  transition: filter 0.15s ease;
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 200, 83, 0.25);
+  transition: background 0.15s ease, filter 0.15s ease;
 }
 
 .primary-btn:hover:not(:disabled) {
-  filter: brightness(0.97);
+  background: var(--color-accent-hover);
 }
 
 .primary-btn:disabled {

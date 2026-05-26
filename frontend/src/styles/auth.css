@@ -18,7 +18,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(19, 25, 33, 0.82), rgba(35, 47, 62, 0.75));
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(0, 120, 60, 0.55));
   z-index: 0;
 }
 
@@ -78,13 +78,42 @@
   border-color: var(--color-teal);
 }
 
+.auth-hub-btn.ghost {
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+.auth-session-banner {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.auth-session-banner p {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.auth-session-banner.compact {
+  margin-bottom: 1rem;
+}
+
+.auth-session-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
 .auth-hub-btn.primary {
-  background: linear-gradient(180deg, #f7dfa5, var(--color-accent));
-  border-color: #a88734;
+  background: var(--color-accent);
+  border-color: var(--veirdo-green-dark);
+  color: #fff;
 }
 
 .auth-hub-btn.primary:hover {
-  filter: brightness(0.97);
+  background: var(--color-accent-hover);
 }
 
 .auth-divider {
@@ -154,8 +183,8 @@
 .auth-form textarea:focus,
 .auth-form select:focus {
   outline: none;
-  border-color: var(--color-teal);
-  box-shadow: 0 0 0 3px rgba(0, 113, 133, 0.15);
+  border-color: var(--veirdo-green);
+  box-shadow: 0 0 0 3px rgba(0, 200, 83, 0.18);
 }
 
 .auth-form button[type='submit'] {
@@ -167,12 +196,12 @@
   font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
-  background: linear-gradient(180deg, #f7dfa5, var(--color-accent));
-  color: var(--color-text);
+  background: var(--color-accent);
+  color: #fff;
 }
 
 .auth-form button[type='submit']:hover {
-  filter: brightness(0.97);
+  background: var(--color-accent-hover);
 }
 
 .auth-footer-link {
@@ -202,11 +231,11 @@
 }
 
 .auth-badge.admin {
-  background: #e8f4fd;
-  color: #007185;
+  background: var(--color-accent-soft);
+  color: var(--veirdo-green-dark);
 }
 
 .auth-badge.user {
   background: var(--color-accent-soft);
-  color: #c45500;
+  color: var(--veirdo-green-dark);
 }

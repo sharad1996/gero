@@ -116,7 +116,7 @@ const adminLogin = async (req, res) => {
 };
 
 const userRegister = async (req, res) => {
-  const { organizationCode, fullName, email, phone, password } = req.body;
+  const { organizationCode, fullName, email, phone, password, address } = req.body;
 
   if (!organizationCode || !fullName || !email || !password) {
     return res.status(400).json({ message: 'Organization code, name, email, and password are required' });
@@ -144,8 +144,16 @@ const userRegister = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
 
     const userInsert = await db.query(
-      'INSERT INTO users (organization_id, role, full_name, email, phone, password_hash) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, organization_id, role, full_name, email, phone',
-      [org.rows[0].id, 'user', fullName.trim(), emailNormalized, phone ? phone.trim() : null, passwordHash]
+      'INSERT INTO users (organization_id, role, full_name, email, phone, address, password_hash) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, organization_id, role, full_name, email, phone, address',
+      [
+        org.rows[0].id,
+        'user',
+        fullName.trim(),
+        emailNormalized,
+        phone ? phone.trim() : null,
+        address ? String(address).trim() : null,
+        passwordHash,
+      ]
     );
 
     return res.status(201).json({
@@ -169,7 +177,7 @@ const userLogin = async (req, res) => {
     const emailNormalized = normalizeEmail(email);
 
     const result = await db.query(
-      `SELECT u.id, u.organization_id, u.role, u.full_name, u.email, u.password_hash, o.code AS organization_code
+      `SELECT u.id, u.organization_id, u.role, u.full_name, u.email, u.phone, u.address, u.password_hash, o.code AS organization_code
        FROM users u
        JOIN organizations o ON o.id = u.organization_id
        WHERE u.email = $1 AND u.role = 'user' AND o.code = $2`,
@@ -200,6 +208,8 @@ const userLogin = async (req, res) => {
         id: user.id,
         full_name: user.full_name,
         email: user.email,
+        phone: user.phone,
+        address: user.address,
         role: user.role,
         organization_id: user.organization_id,
         organization_code: user.organization_code,

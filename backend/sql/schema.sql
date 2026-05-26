@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name VARCHAR(120) NOT NULL,
   email VARCHAR(140) NOT NULL,
   phone VARCHAR(20),
+  address TEXT,
   password_hash TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT NOW(),
   UNIQUE (organization_id, email)
@@ -87,3 +88,19 @@ CREATE INDEX IF NOT EXISTS idx_products_category ON products (category);
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders (user_id);
 CREATE INDEX IF NOT EXISTS idx_cart_user ON cart_items (user_id);
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items (order_id);
+
+CREATE TABLE IF NOT EXISTS organization_contact (
+  organization_id INTEGER PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE,
+  phone VARCHAR(40),
+  email VARCHAR(140),
+  address_text TEXT,
+  support_hours VARCHAR(120),
+  extra_note TEXT,
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS organization_shop_filters (
+  organization_id INTEGER PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE,
+  filters_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMP DEFAULT NOW()
+);

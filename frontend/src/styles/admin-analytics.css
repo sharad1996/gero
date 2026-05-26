@@ -47,9 +47,9 @@
 
 .preset-btn:hover,
 .preset-btn.active {
-  border-color: var(--color-teal);
-  background: #e8f4f8;
-  color: var(--color-teal);
+  border-color: var(--veirdo-green);
+  background: var(--color-accent-soft);
+  color: var(--veirdo-green-dark);
 }
 
 .stat-cards {
@@ -67,13 +67,13 @@
 }
 
 .stat-card.accent {
-  background: linear-gradient(135deg, #fff8e7, #fff);
-  border-color: #f0c14b;
+  background: linear-gradient(135deg, #f0fdf4, #fff);
+  border-color: #86efac;
 }
 
 .stat-card.teal {
-  background: linear-gradient(135deg, #e8f6f8, #fff);
-  border-color: #7ec8d4;
+  background: linear-gradient(135deg, #ecfdf5, #fff);
+  border-color: #6ee7b7;
 }
 
 .stat-card-label {

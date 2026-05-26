@@ -4,6 +4,9 @@ import {
   FaTwitter,
   FaWhatsapp,
 } from "react-icons/fa";
+import { FiArrowUp } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import "../../styles/veirdo-shop.css";
 
 const socialLinks = [
   { name: "Instagram", icon: <FaInstagram /> },
@@ -12,8 +15,11 @@ const socialLinks = [
   { name: "WhatsApp", icon: <FaWhatsapp /> },
 ];
 
-function ShopFooter() {
+function ShopFooter({ audience = 'user' }) {
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const isAdmin = audience === 'admin';
+  const catalogTo = isAdmin ? '/admin/products' : '/shop';
+  const contactTo = isAdmin ? '/admin/contact-settings' : '/contact';
 
   return (
     <footer className="shop-footer">
@@ -46,31 +52,31 @@ function ShopFooter() {
         <div>
           <h3>Categories</h3>
           <ul>
-            <li>Oversized T-Shirts</li>
-            <li>New Arrivals</li>
-            <li>Best Sellers</li>
-            <li>Classic Fit T-Shirt</li>
-            <li>Cargos</li>
-            <li>Winter-Wear</li>
+            <li><Link to={catalogTo}>Oversized T-Shirts</Link></li>
+            <li><Link to={catalogTo}>New Arrivals</Link></li>
+            <li><Link to={catalogTo}>Best Sellers</Link></li>
+            <li><Link to={catalogTo}>Classic Fit T-Shirt</Link></li>
+            <li><Link to={catalogTo}>Cargos</Link></li>
+            <li><Link to={catalogTo}>Winter-Wear</Link></li>
           </ul>
         </div>
         <div>
           <h3>Company</h3>
           <ul>
-            <li>About Us</li>
-            <li>Blog</li>
-            <li>Privacy Policy</li>
-            <li>Terms &amp; Conditions</li>
-            <li>Work With Us</li>
+            <li><Link to="/about">About Us</Link></li>
+            <li><Link to="/blog">Blog</Link></li>
+            <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+            <li><Link to="/terms">Terms &amp; Conditions</Link></li>
+            <li><Link to="/work-with-us">Work With Us</Link></li>
           </ul>
         </div>
         <div>
           <h3>Customers</h3>
           <ul>
-            <li>Contact Us</li>
-            <li>FAQs</li>
-            <li>Shipping Policy</li>
-            <li>Refund Policy</li>
+            <li><Link to={contactTo}>{isAdmin ? 'Contact settings' : 'Contact Us'}</Link></li>
+            <li><Link to="/faqs">FAQs</Link></li>
+            <li><Link to="/shipping-policy">Shipping Policy</Link></li>
+            <li><Link to="/refund-policy">Refund Policy</Link></li>
           </ul>
         </div>
       </div>
@@ -80,10 +86,18 @@ function ShopFooter() {
       </p>
 
       <div className="shop-footer-bottom">
-        <span>Copyright © Technomatz 2026</span>
-        <button type="button" className="shop-footer-top-btn" onClick={scrollTop} aria-label="Scroll to top">
-          ↑
+        <span style={{ position: "absolute" }}>Copyright © Technomatz 2026</span>
+        <button
+          type="button"
+          className="shop-footer-top-btn"
+          onClick={scrollTop}
+          aria-label="Scroll to top"
+        >
+          <FiArrowUp />
         </button>
+        {/* <button type="button" className="shop-footer-top-btn" onClick={scrollTop} aria-label="Scroll to top">
+          ↑
+        </button> */}
       </div>
     </footer>
   );

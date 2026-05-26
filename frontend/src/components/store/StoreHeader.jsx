@@ -8,6 +8,7 @@ function StoreHeader({ user, token, cartVersion = 0, onLogout }) {
   const navigate = useNavigate();
   const [cartCount, setCartCount] = useState(0);
   const [search, setSearch] = useState('');
+  const [accountOpen, setAccountOpen] = useState(false);
 
   useEffect(() => {
     if (!token) {
@@ -68,14 +69,29 @@ function StoreHeader({ user, token, cartVersion = 0, onLogout }) {
               />
             </form>
 
-            <NavLink to="/orders" className="store-icon-btn" title="Account">
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
-                />
-              </svg>
-            </NavLink>
+            <div className="store-account-menu" onMouseEnter={() => setAccountOpen(true)} onMouseLeave={() => setAccountOpen(false)}>
+              <button type="button" className="store-icon-btn store-account-trigger" title="Account" aria-haspopup="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                  />
+                </svg>
+              </button>
+              {accountOpen && (
+                <div className={`store-account-dropdown ${accountOpen ? 'open' : ''}`} role="menu">
+                  <NavLink to="/profile" role="menuitem" onClick={() => setAccountOpen(false)}>
+                    Profile
+                  </NavLink>
+                  <NavLink to="/orders" role="menuitem" onClick={() => setAccountOpen(false)}>
+                    Orders
+                  </NavLink>
+                  <NavLink to="/contact" role="menuitem" onClick={() => setAccountOpen(false)}>
+                    Contact / Support
+                  </NavLink>
+                </div>
+              )}
+            </div>
 
             <NavLink to="/shop" className="store-icon-btn" title="Wishlist">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">

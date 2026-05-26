@@ -48,6 +48,12 @@ function Header({ user, token, cartVersion = 0, onLogout }) {
               <NavLink to="/admin/orders" className={({ isActive }) => (isActive ? 'active' : '')}>
                 Orders
               </NavLink>
+              <NavLink to="/admin/contact-settings" className={({ isActive }) => (isActive ? 'active' : '')}>
+                Contact
+              </NavLink>
+              <NavLink to="/admin/shop-filters" className={({ isActive }) => (isActive ? 'active' : '')}>
+                Shop filters
+              </NavLink>
             </>
           )}
           {user?.role === 'user' && (
@@ -89,6 +95,8 @@ function Header({ user, token, cartVersion = 0, onLogout }) {
             <NavLink to="/admin/dashboard">Analytics Dashboard</NavLink>
             <NavLink to="/admin/products">Manage Products</NavLink>
             <NavLink to="/admin/orders">Customer Orders</NavLink>
+            <NavLink to="/admin/contact-settings">Contact settings</NavLink>
+            <NavLink to="/admin/shop-filters">Shop filters</NavLink>
           </div>
         </div>
       )}

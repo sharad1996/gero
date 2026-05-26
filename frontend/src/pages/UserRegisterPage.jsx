@@ -8,6 +8,7 @@ const initial = {
   fullName: '',
   email: '',
   phone: '',
+  address: '',
   password: '',
 };
 
@@ -50,6 +51,8 @@ function UserRegisterPage() {
           <input type="email" placeholder="you@example.com" value={form.email} onChange={set('email')} required />
           <label>Phone (optional)</label>
           <input placeholder="Phone number" value={form.phone} onChange={set('phone')} />
+          <label>Shipping address (optional)</label>
+          <textarea placeholder="Full delivery address" value={form.address} onChange={set('address')} rows={3} />
           <label>Password</label>
           <input type="password" placeholder="Choose a password" value={form.password} onChange={set('password')} required />
           <button type="submit">Create User Account</button>

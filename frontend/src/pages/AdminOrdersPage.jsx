@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import AdminPageShell from '../components/AdminPageShell';
 import { api } from '../services/api';
 import { normalizeOrderItems } from '../utils/orderHelpers';
 import { DEFAULT_RANGE } from '../utils/dateRange';
@@ -30,6 +31,7 @@ function AdminOrdersPage({ token }) {
   }, [token, load]);
 
   return (
+    <AdminPageShell>
     <section className="admin-orders-page main-content">
       <h1 className="page-title">Customer Orders</h1>
       <p className="page-lead">See which user placed which order across your organization.</p>
@@ -102,6 +104,7 @@ function AdminOrdersPage({ token }) {
           );
         })}
     </section>
+    </AdminPageShell>
   );
 }
 

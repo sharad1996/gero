@@ -182,6 +182,69 @@ export const api = {
     });
     return parseResponse(response);
   },
+  getMyProfile: async (token) => {
+    const response = await fetch(`${API_BASE}/users/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return parseResponse(response);
+  },
+  updateMyProfile: async (token, payload) => {
+    const response = await fetch(`${API_BASE}/users/me`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    return parseResponse(response);
+  },
+  getContactInfo: async (token) => {
+    const response = await fetch(`${API_BASE}/settings/contact`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return parseResponse(response);
+  },
+  getShopFilterConfig: async (token) => {
+    const response = await fetch(`${API_BASE}/settings/filters`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return parseResponse(response);
+  },
+  getAdminContact: async (token) => {
+    const response = await fetch(`${API_BASE}/settings/admin/contact`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return parseResponse(response);
+  },
+  saveAdminContact: async (token, payload) => {
+    const response = await fetch(`${API_BASE}/settings/admin/contact`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    return parseResponse(response);
+  },
+  getAdminShopFilters: async (token) => {
+    const response = await fetch(`${API_BASE}/settings/admin/filters`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return parseResponse(response);
+  },
+  saveAdminShopFilters: async (token, payload) => {
+    const response = await fetch(`${API_BASE}/settings/admin/filters`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    return parseResponse(response);
+  },
   getAdminAnalytics: async (token, { from, to } = {}) => {
     const params = new URLSearchParams();
     if (from) params.set('from', from);

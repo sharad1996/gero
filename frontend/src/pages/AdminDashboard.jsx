@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AdminPageShell from '../components/AdminPageShell';
 import ProductCard from '../components/ProductCard';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { api } from '../services/api';
@@ -85,6 +86,7 @@ function AdminDashboard({ token, user }) {
   };
 
   return (
+    <AdminPageShell>
     <section className="admin-layout main-content">
       <aside className="admin-sidebar">
         <h2>Admin Panel</h2>
@@ -157,6 +159,7 @@ function AdminDashboard({ token, user }) {
         onCancel={() => setPendingDelete(null)}
       />
     </section>
+    </AdminPageShell>
   );
 }
 

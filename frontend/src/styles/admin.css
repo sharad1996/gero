@@ -53,7 +53,12 @@
   border-radius: var(--radius-sm);
   font-weight: 700;
   cursor: pointer;
-  background: linear-gradient(180deg, #f7dfa5, var(--color-accent));
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.admin-form button[type='submit']:hover {
+  background: var(--color-accent-hover);
 }
 
 .admin-catalog-panel {

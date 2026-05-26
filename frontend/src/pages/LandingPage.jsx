@@ -20,14 +20,9 @@ function LandingPage({ user }) {
               Admin Dashboard
             </Link>
           ) : (
-            <>
-              <Link to="/login" className="primary-btn">
-                Sign In / Register
-              </Link>
-              <Link to="/admin/register" className="secondary-btn">
-                Start a Store
-              </Link>
-            </>
+            <Link to="/login" className="primary-btn">
+              Sign In / Register
+            </Link>
           )}
         </div>
       </div>

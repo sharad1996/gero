@@ -64,7 +64,7 @@
   padding: 0.85rem 2rem;
   border: none;
   border-radius: 4px;
-  background: var(--veirdo-green, #00c853);
+  background: #00aa68;
   color: #fff;
   font-weight: 800;
   font-size: 0.9rem;
@@ -121,7 +121,7 @@
 }
 
 .store-catalog-inner {
-  max-width: 1440px;
+  max-width: 100%;
   margin: 0 auto;
   padding: 0 1rem 2rem;
 }
@@ -211,6 +211,7 @@
   position: sticky;
   top: 72px;
   max-height: calc(100vh - 90px);
+  width: 276px;
   overflow-y: auto;
 }
 
@@ -411,7 +412,7 @@
 }
 
 .store-badge-best {
-  background: var(--veirdo-green, #00c853);
+  background: #00aa68;
   color: #fff;
 }
 
@@ -534,13 +535,13 @@
 
 /* Footer */
 .shop-footer {
-  background: var(--veirdo-green, #00c853);
+  background: #00aa68;
   color: #111;
   margin-top: 2rem;
 }
 
 .shop-footer-newsletter {
-  max-width: 1440px;
+  max-width: 92%;
   margin: 0 auto;
   padding: 2rem 1rem 1.5rem;
   display: flex;
@@ -590,14 +591,16 @@
 }
 
 .shop-footer-social-wrap {
-  max-width: 1440px;
+  max-width: 92%;
   margin: 0 auto;
+  background: #00aa68;
   padding: 0 1rem 1rem;
 }
 
 .shop-footer-spot {
   font-size: 0.9rem;
   font-weight: 700;
+  background: #00aa68;
   text-transform: uppercase;
   margin: 0 0 0.5rem;
 }
@@ -605,8 +608,9 @@
 .shop-footer-social {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  /* background: #00aa68; */
   border: 2px solid #111;
-  background: #fff;
+  /* background: #fff; */
 }
 
 .shop-footer-social-item {
@@ -624,7 +628,7 @@
   color: #111;
 
   border-right: 2px solid #111;
-  background: var(--veirdo-green, #00c853);
+  background: #00aa68;
 
   transition: 0.2s ease;
 }
@@ -642,7 +646,7 @@
 }
 
 .shop-footer-columns {
-  max-width: 1440px;
+  max-width: 92%;
   margin: 0 auto;
   padding: 1.5rem 1rem;
   display: grid;
@@ -701,7 +705,7 @@
 }
 
 .shop-footer-bottom {
-  max-width: 1440px;
+  max-width: 92%;
   margin: 0 auto;
   padding: 0.75rem 1rem 1.5rem;
   display: flex;
@@ -712,13 +716,35 @@
 }
 
 .shop-footer-top-btn {
-  width: 36px;
-  height: 36px;
-  border: 2px solid #111;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 1.1rem;
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+
+  width: 52px;
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  /* border-color: #111; */
+  border-radius: 50%;
+
+  background: #00aa68;
+  color: white;
+
+  font-size: 1.4rem;
   cursor: pointer;
+
+  box-shadow: 0 8px 20px rgba(0, 200, 83, 0.35);
+  z-index: 1000;
+
+  transition: all 0.3s ease;
+}
+
+.shop-footer-top-btn:hover {
+  transform: translateY(-4px) scale(1.05);
 }
 
 @media (max-width: 1024px) {

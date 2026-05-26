@@ -17,15 +17,23 @@ function CheckoutPage({ token, onCartChange }) {
 
   useEffect(() => {
     if (!token) return;
-    setAddress(sessionStorage.getItem(ADDRESS_KEY) || '');
-    (async () => {
+    const load = async () => {
+      try {
+        const profileData = await api.getMyProfile(token);
+        const profileAddr = profileData.profile?.address;
+        const stored = sessionStorage.getItem(ADDRESS_KEY);
+        setAddress(profileAddr || stored || '');
+      } catch {
+        setAddress(sessionStorage.getItem(ADDRESS_KEY) || '');
+      }
       try {
         const data = await api.getCart(token);
         setCart({ items: data.items || [], total: data.total ?? 0, count: data.count ?? 0 });
       } catch (err) {
         setError(err.message);
       }
-    })();
+    };
+    load();
   }, [token]);
 
   const handleCheckout = async (event) => {
@@ -100,6 +108,9 @@ function CheckoutPage({ token, onCartChange }) {
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Full address"
           />
+          <p className="muted small">
+            <Link to="/profile">Edit saved address in profile</Link>
+          </p>
         </div>
 
         <aside className="checkout-panel">

@@ -30,6 +30,19 @@ function ShopPage({ token, onCartChange }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [filterConfig, setFilterConfig] = useState([]);
+
+  useEffect(() => {
+    if (!token) return;
+    (async () => {
+      try {
+        const data = await api.getShopFilterConfig(token);
+        setFilterConfig(data.filters || []);
+      } catch {
+        setFilterConfig([]);
+      }
+    })();
+  }, [token]);
 
   useEffect(() => {
     const q = searchParams.get('search') || '';
@@ -107,6 +120,7 @@ function ShopPage({ token, onCartChange }) {
               onChange={setFilters}
               hidden={filtersHidden}
               onToggleHide={() => setFiltersHidden(!filtersHidden)}
+              filterConfig={filterConfig}
             />
 
             <div className="store-products-panel">

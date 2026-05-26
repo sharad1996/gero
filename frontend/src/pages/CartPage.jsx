@@ -11,6 +11,23 @@ function CartPage({ token, onCartChange }) {
   const [cart, setCart] = useState({ items: [], total: 0, count: 0 });
   const [address, setAddress] = useState(() => sessionStorage.getItem(ADDRESS_KEY) || '');
   const [error, setError] = useState('');
+  const [savingAddress, setSavingAddress] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+    (async () => {
+      try {
+        const data = await api.getMyProfile(token);
+        const saved = data.profile?.address;
+        if (saved) {
+          setAddress(saved);
+          sessionStorage.setItem(ADDRESS_KEY, saved);
+        }
+      } catch {
+        /* use session/local fallback */
+      }
+    })();
+  }, [token]);
 
   const loadCart = async () => {
     try {
@@ -51,12 +68,32 @@ function CartPage({ token, onCartChange }) {
     }
   };
 
-  const goToCheckout = () => {
+  const saveAddressToProfile = async () => {
+    if (!address.trim()) return false;
+    setSavingAddress(true);
+    try {
+      const data = await api.getMyProfile(token);
+      await api.updateMyProfile(token, {
+        fullName: data.profile.full_name,
+        phone: data.profile.phone || '',
+        address: address.trim(),
+      });
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    } finally {
+      setSavingAddress(false);
+    }
+  };
+
+  const goToCheckout = async () => {
     if (!address.trim()) {
       setError('Please enter your shipping address');
       return;
     }
     sessionStorage.setItem(ADDRESS_KEY, address.trim());
+    await saveAddressToProfile();
     navigate('/checkout');
   };
 
@@ -114,8 +151,17 @@ function CartPage({ token, onCartChange }) {
               className="address-input"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Full delivery address"
+              onBlur={() => {
+                if (address.trim()) {
+                  sessionStorage.setItem(ADDRESS_KEY, address.trim());
+                  saveAddressToProfile();
+                }
+              }}
+              placeholder="Full delivery address (saved to your profile)"
             />
+            <p className="muted small">
+              <Link to="/profile">Update in profile</Link> — same address is used here and at checkout.
+            </p>
             <div className="cart-summary-row">
               <span>Items ({cart.count})</span>
               <span>{cart.count}</span>
@@ -124,8 +170,8 @@ function CartPage({ token, onCartChange }) {
               <span>Subtotal</span>
               <strong>₹ {cart.total.toLocaleString('en-IN')}</strong>
             </div>
-            <button type="button" className="primary-btn checkout-trigger" onClick={goToCheckout}>
-              Proceed to payment
+            <button type="button" className="primary-btn checkout-trigger" onClick={goToCheckout} disabled={savingAddress}>
+              {savingAddress ? 'Saving…' : 'Proceed to payment'}
             </button>
           </aside>
         </div>

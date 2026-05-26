@@ -1,15 +1,26 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { isTokenValid } from '../utils/session';
 import '../styles/auth.css';
 
 const initialLogin = { organizationCode: '', email: '', password: '' };
 
-function UserLoginPage({ onAuthSuccess }) {
+function UserLoginPage({ onAuthSuccess, session }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [loginData, setLoginData] = useState(initialLogin);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  const alreadyUser =
+    session?.token && session?.user?.role === 'user' && isTokenValid(session.token);
+
+  if (alreadyUser) {
+    const from = location.state?.from;
+    const dest = from && typeof from === 'string' && !from.startsWith('/admin') ? from : '/shop';
+    return <Navigate to={dest} replace />;
+  }
 
   const submitLogin = async (event) => {
     event.preventDefault();
@@ -19,7 +30,8 @@ function UserLoginPage({ onAuthSuccess }) {
       const result = await api.userLogin(loginData);
       onAuthSuccess(result.user, result.token);
       setMessage(result.message);
-      navigate('/shop');
+      const from = location.state?.from;
+      navigate(from && typeof from === 'string' && !from.startsWith('/admin') ? from : '/shop');
     } catch (err) {
       setError(err.message);
     }
@@ -30,6 +42,9 @@ function UserLoginPage({ onAuthSuccess }) {
       <div className="auth-form-card">
         <span className="auth-badge user">Customer</span>
         <h2>User Login</h2>
+        {location.state?.wrongRole && (
+          <p className="error-text flash-msg">Admin area only. Please use admin login for dashboard.</p>
+        )}
         <p className="auth-form-lead">
           Sign in with your organization code to shop from your organization&apos;s catalog only.
         </p>

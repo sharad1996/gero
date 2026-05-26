@@ -1,70 +1,105 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { getProductImageUrl } from '../utils/productImage';
-import '../styles/about.css';
+// import { getProductImageUrl } from '../utils/productImage';
+import StorePageShell from '../components/store/StorePageShell';
+import InfoPageHero from '../components/store/InfoPageHero';
+import '../styles/info-pages.css';
 
 function AboutPage({ token, user }) {
-  const [products, setProducts] = useState([]);
+  const [productCount, setProductCount] = useState(0);
+  // const [featured, setFeatured] = useState([]);
 
   useEffect(() => {
     if (!token) return;
     (async () => {
       try {
-        const data = await api.getProducts(token);
-        setProducts((data.products || []).slice(0, 4));
+        const data = await api.getProducts(token, { sort: 'featured' });
+        const list = data.products || [];
+        setProductCount(list.length);
+        // setFeatured(list.slice(0, 4));
       } catch {
-        setProducts([]);
+        setProductCount(0);
+        // setFeatured([]);
       }
     })();
   }, [token]);
 
   return (
-    <section className="about-page main-content">
-      <div className="about-hero">
-        <h1>About {user?.organization_code}</h1>
+    <StorePageShell user={user}>
+      <InfoPageHero
+        title="About Us"
+        subtitle={`Your private fashion storefront — powered for ${user?.organization_code || 'your organization'}.`}
+      />
+
+      <article className="info-content-card">
+        <h2>Who we are</h2>
         <p>
-          We are a dedicated online storefront for <strong>{user?.organization_code}</strong>. Every product you see
-          belongs to your organization&apos;s private catalog — curated by your store admin and available only to
+          Technomatz is a modern multi-organization e-commerce platform. Your store,{' '}
+          <strong>{user?.organization_code}</strong>, is managed by your admin team and available only to
           registered members like you, {user?.full_name}.
         </p>
+        <p>
+          We bring together curated catalogues, secure checkout, order tracking, and a shopping experience inspired
+          by leading fashion brands — built for speed, style, and simplicity.
+        </p>
+      </article>
+
+      <div className="about-stats">
+        <div className="about-stat">
+          <strong>{productCount || '—'}</strong>
+          <span>Products in your store</span>
+        </div>
+        <div className="about-stat">
+          <strong>7</strong>
+          <span>Day return window</span>
+        </div>
+        <div className="about-stat">
+          <strong>24–48h</strong>
+          <span>Order processing</span>
+        </div>
       </div>
 
-      <div className="about-section">
+      <article className="info-content-card">
         <h2>What we offer</h2>
         <ul>
-          <li>Quality products across Men&apos;s, Women&apos;s, and Kids categories</li>
-          <li>Secure organization-scoped shopping — your data stays within your store</li>
-          <li>Easy cart, flexible demo payments (COD, Card demo, UPI demo), and order tracking</li>
-          <li>Fresh inventory managed directly by your organization&apos;s admin team</li>
+          <li>Men&apos;s, Women&apos;s, and Kids categories with smart filters</li>
+          <li>Organization-scoped shopping — only your catalog, your prices</li>
+          <li>Cart, checkout, profile, and order history in one place</li>
+          <li>Demo payment options (COD, card, UPI) for a full purchase flow</li>
         </ul>
-      </div>
+      </article>
 
-      <div className="about-section">
-        <h2>How it works</h2>
-        <ul>
-          <li>Browse the shop, add items to your cart, and checkout with your delivery address</li>
-          <li>View order history anytime from the Orders page</li>
-          <li>All prices are shown in INR (₹) with live stock updates</li>
-        </ul>
-      </div>
+      <article className="info-content-card">
+        <h2>Our promise</h2>
+        <p>
+          Quality products, transparent policies, and support when you need it. Read our{' '}
+          <Link to="/shipping-policy">Shipping</Link>, <Link to="/refund-policy">Refund</Link>, and{' '}
+          <Link to="/faqs">FAQ</Link> pages anytime from the footer.
+        </p>
+      </article>
 
-      {products.length > 0 && (
+      {/* {featured.length > 0 && (
         <>
-          <h2 className="about-products-title">Featured from your store</h2>
-          <p className="muted small" style={{ margin: '-0.5rem 0 1rem' }}>
-            These are live products from your organization — not from any other store.
-          </p>
-          <div className="about-product-grid">
-            {products.map((product) => (
-              <figure key={product.id} className="about-product-tile">
-                <img src={getProductImageUrl(product)} alt={product.title} loading="lazy" />
-                <figcaption>{product.title}</figcaption>
+          <h2 style={{ margin: '1.25rem 0 0.75rem', fontSize: '1.1rem' }}>Featured from your catalog</h2>
+          <div className="blog-grid">
+            {featured.map((product) => (
+              <figure key={product.id} className="blog-card">
+                <div className="blog-card-img-wrap">
+                  <img src={getProductImageUrl(product)} alt={product.title} loading="lazy" />
+                </div>
+                <figcaption className="blog-card-body">
+                  <p className="blog-card-title">{product.title}</p>
+                  <Link to="/shop" className="blog-card-link">
+                    View in shop →
+                  </Link>
+                </figcaption>
               </figure>
             ))}
           </div>
         </>
-      )}
-    </section>
+      )} */}
+    </StorePageShell>
   );
 }
 

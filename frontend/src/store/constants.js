@@ -1,7 +1,7 @@
 export const STORE_NAV = [
   'Supreme Edition',
   'Epic Thread',
-  'Veirdo Premium',
+  'Technomatz Premium',
   'Top Wear',
   'Plus Size',
   'Bottom Wear',
@@ -37,3 +37,6 @@ export const SORT_OPTIONS = [
 ];
 
 export const HERO_IMAGE = 'https://cdn.shopify.com/s/files/1/1982/7331/files/Artboard_2_-_2026-02-26T095337.475.jpg?v=1772080153';
+
+export const DEFAULT_AVATAR_URL =
+  'https://png.pngtree.com/thumb_back/fh260/background/20230527/pngtree-an-animated-illustration-that-features-a-young-man-playing-a-game-image_2680953.jpg';

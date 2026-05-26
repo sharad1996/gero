@@ -14,6 +14,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import AdminPageShell from '../components/AdminPageShell';
 import { api } from '../services/api';
 import { DEFAULT_RANGE, getPresetRange } from '../utils/dateRange';
 import '../styles/admin-analytics.css';
@@ -64,6 +65,7 @@ function AdminAnalyticsPage({ token, user }) {
   const summary = data?.summary;
 
   return (
+    <AdminPageShell>
     <section className="analytics-page main-content">
       <h1 className="page-title">Analytics Dashboard</h1>
       <p className="page-lead">
@@ -212,6 +214,7 @@ function AdminAnalyticsPage({ token, user }) {
         </>
       )}
     </section>
+    </AdminPageShell>
   );
 }
 
