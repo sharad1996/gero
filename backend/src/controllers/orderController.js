@@ -1,6 +1,7 @@
 const db = require('../config/db');
+const { loadAndValidateCart, placeOrderFromCart } = require('../services/checkoutService');
 
-const PAYMENT_METHODS = new Set(['cod', 'card_demo', 'upi_demo']);
+const PAYMENT_METHODS = new Set(['cod']);
 
 const createOrder = async (req, res) => {
   const { productId, quantity, address } = req.body;
@@ -74,7 +75,7 @@ const checkoutFromCart = async (req, res) => {
 
   if (!paymentMethod || !PAYMENT_METHODS.has(paymentMethod)) {
     return res.status(400).json({
-      message: 'paymentMethod must be one of: cod, card_demo, upi_demo',
+      message: 'paymentMethod must be: cod (online payment uses Razorpay checkout)',
     });
   }
 
@@ -83,92 +84,31 @@ const checkoutFromCart = async (req, res) => {
   try {
     await client.query('BEGIN');
 
-    const cart = await client.query(
-      `SELECT c.product_id, c.quantity, p.price, p.stock, p.organization_id, p.title
-       FROM cart_items c
-       JOIN products p ON p.id = c.product_id
-       WHERE c.user_id = $1 AND c.organization_id = $2
-       FOR UPDATE OF p`,
-      [req.user.id, req.user.organizationId]
-    );
-
-    if (!cart.rows.length) {
+    const cartResult = await loadAndValidateCart(client, req.user.id, req.user.organizationId);
+    if (cartResult.error) {
       await client.query('ROLLBACK');
-      return res.status(400).json({ message: 'Cart is empty' });
+      return res.status(400).json({ message: cartResult.error });
     }
 
-    let total = 0;
-    const lines = [];
-
-    for (const row of cart.rows) {
-      if (Number(row.organization_id) !== Number(req.user.organizationId)) {
-        await client.query('ROLLBACK');
-        return res.status(400).json({ message: 'Invalid cart item' });
-      }
-      if (Number(row.quantity) > Number(row.stock)) {
-        await client.query('ROLLBACK');
-        return res.status(400).json({ message: `Insufficient stock for ${row.title}` });
-      }
-      const unit = Number(row.price);
-      const lineTotal = unit * Number(row.quantity);
-      total += lineTotal;
-      lines.push({
-        product_id: row.product_id,
-        quantity: Number(row.quantity),
-        unit_price: unit,
-        line_total: lineTotal,
-      });
-    }
-
-    const paymentStatus = 'completed';
-
-    const firstLine = lines[0];
-    const totalQty = lines.reduce((sum, l) => sum + l.quantity, 0);
-
-    const orderInsert = await client.query(
-      `INSERT INTO orders
-       (organization_id, user_id, product_id, quantity, total_amount, shipping_address, status, payment_method, payment_status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING *`,
-      [
-        req.user.organizationId,
-        req.user.id,
-        firstLine.product_id,
-        totalQty,
-        total,
-        String(address).trim(),
-        'placed',
+    const order = await placeOrderFromCart(
+      client,
+      {
+        userId: req.user.id,
+        organizationId: req.user.organizationId,
+        address: String(address).trim(),
         paymentMethod,
-        paymentStatus,
-      ]
+        paymentStatus: 'pending',
+      },
+      cartResult
     );
-
-    const orderId = orderInsert.rows[0].id;
-
-    for (const line of lines) {
-      await client.query(
-        `INSERT INTO order_items (order_id, product_id, quantity, unit_price, line_total)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [orderId, line.product_id, line.quantity, line.unit_price, line.line_total]
-      );
-      await client.query('UPDATE products SET stock = stock - $1 WHERE id = $2', [
-        line.quantity,
-        line.product_id,
-      ]);
-    }
-
-    await client.query('DELETE FROM cart_items WHERE user_id = $1 AND organization_id = $2', [
-      req.user.id,
-      req.user.organizationId,
-    ]);
 
     await client.query('COMMIT');
 
     return res.status(201).json({
       message: 'Order placed successfully',
-      order: orderInsert.rows[0],
+      order,
       paymentMethod,
-      paymentStatus,
+      paymentStatus: 'pending',
     });
   } catch (error) {
     await client.query('ROLLBACK');
@@ -189,6 +129,8 @@ const listMyOrders = async (req, res) => {
          o.payment_method,
          o.payment_status,
          o.total_amount,
+         o.razorpay_order_id,
+         o.razorpay_payment_id,
          COALESCE(
            json_agg(
              json_build_object(

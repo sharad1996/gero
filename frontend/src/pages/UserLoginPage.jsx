@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { api } from '../services/api';
 import { isTokenValid } from '../utils/session';
 import '../styles/auth.css';
@@ -12,6 +13,7 @@ function UserLoginPage({ onAuthSuccess, session }) {
   const [loginData, setLoginData] = useState(initialLogin);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const alreadyUser =
     session?.token && session?.user?.role === 'user' && isTokenValid(session.token);
@@ -69,14 +71,22 @@ function UserLoginPage({ onAuthSuccess, session }) {
             required
           />
           <label htmlFor="user-pass">Password</label>
-          <input
-            id="user-pass"
-            type="password"
-            placeholder="Your password"
-            value={loginData.password}
-            onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-            required
-          />
+          <div className="password-wrapper">
+            <input
+              id="user-pass"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Your password"
+              value={loginData.password}
+              onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+              required
+            />
+            <span
+              className="password-toggle-icon"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
           <button type="submit">Sign in &amp; Shop</button>
         </form>
         <p className="auth-footer-link">

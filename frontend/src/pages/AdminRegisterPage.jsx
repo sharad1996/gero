@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import '../styles/auth.css';
 
 const initial = {
@@ -17,6 +18,7 @@ function AdminRegisterPage({ onAuthSuccess }) {
   const [form, setForm] = useState(initial);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -56,7 +58,15 @@ function AdminRegisterPage({ onAuthSuccess }) {
           <label>Email</label>
           <input type="email" placeholder="admin@example.com" value={form.adminEmail} onChange={set('adminEmail')} required />
           <label>Password</label>
-          <input type="password" placeholder="Strong password" value={form.adminPassword} onChange={set('adminPassword')} required />
+          <div className="password-wrapper">
+            <input type={showPassword ? 'text' : 'password'} placeholder="Strong password" value={form.adminPassword} onChange={set('adminPassword')} required />
+            <span
+              className="password-toggle-icon"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
           <button type="submit">Create Admin Account</button>
         </form>
         <p className="auth-footer-link">

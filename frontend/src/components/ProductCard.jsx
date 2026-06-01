@@ -1,6 +1,6 @@
 import { getProductImageUrl } from '../utils/productImage';
 
-function ProductCard({ product, onAddToCart, onDeleteClick }) {
+function ProductCard({ product, onAddToCart, onDeleteClick, onManageVariants }) {
   const firstImage = getProductImageUrl(product);
 
   return (
@@ -37,6 +37,11 @@ function ProductCard({ product, onAddToCart, onDeleteClick }) {
             <strong className="price-tag">₹ {Number(product.price).toLocaleString('en-IN')}</strong>
             <span className="stock-pill">{product.stock} in stock</span>
           </div>
+          {onManageVariants && (
+            <button type="button" className="btn-variant-manage" onClick={() => onManageVariants(product)}>
+              Add colors
+            </button>
+          )}
           {onAddToCart && (
             <button type="button" className="btn-cart-add" onClick={() => onAddToCart(product)}>
               Add to cart

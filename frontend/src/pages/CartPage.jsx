@@ -47,21 +47,21 @@ function CartPage({ token, onCartChange }) {
     onCartChange?.();
   };
 
-  const handleQtyChange = async (productId, nextQty) => {
+  const handleQtyChange = async (line, nextQty) => {
     setError('');
     const q = Math.max(1, Number(nextQty));
     try {
-      await api.updateCartItem(token, productId, q);
+      await api.updateCartItem(token, line.productId, q, line.selectedSize || '');
       notify();
     } catch (err) {
       setError(err.message);
     }
   };
 
-  const handleRemove = async (productId) => {
+  const handleRemove = async (line) => {
     setError('');
     try {
-      await api.removeCartItem(token, productId);
+      await api.removeCartItem(token, line.productId, line.selectedSize || '');
       notify();
     } catch (err) {
       setError(err.message);
@@ -113,7 +113,7 @@ function CartPage({ token, onCartChange }) {
           <div className="cart-items-panel">
             <ul className="cart-lines">
               {cart.items.map((line) => (
-                <li key={line.productId} className="cart-line">
+                <li key={line.cartRowId || `${line.productId}-${line.selectedSize || ''}`} className="cart-line">
                   <img
                     className="cart-line-img"
                     src={getProductImageUrl({ image_urls: line.image_urls || (line.image_url ? [line.image_url] : []) })}
@@ -121,6 +121,9 @@ function CartPage({ token, onCartChange }) {
                   />
                   <div className="cart-line-info">
                     <strong>{line.title}</strong>
+                    {line.selectedSize ? (
+                      <span className="muted small">Size: {line.selectedSize}</span>
+                    ) : null}
                     <span className="cart-line-price">₹ {line.price.toLocaleString('en-IN')}</span>
                     <span className="muted small">
                       Qty:{' '}
@@ -130,12 +133,12 @@ function CartPage({ token, onCartChange }) {
                         max={line.stock}
                         className="qty-input"
                         value={line.quantity}
-                        onChange={(e) => handleQtyChange(line.productId, e.target.value)}
+                        onChange={(e) => handleQtyChange(line, e.target.value)}
                       />
                       {' '}= ₹ {line.lineTotal.toLocaleString('en-IN')}
                     </span>
                   </div>
-                  <button type="button" className="icon-btn-remove" onClick={() => handleRemove(line.productId)}>
+                  <button type="button" className="icon-btn-remove" onClick={() => handleRemove(line)}>
                     Remove
                   </button>
                 </li>

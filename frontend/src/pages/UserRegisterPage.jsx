@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import '../styles/auth.css';
@@ -16,6 +17,7 @@ function UserRegisterPage() {
   const [form, setForm] = useState(initial);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false)
 
   const submit = async (event) => {
     event.preventDefault();
@@ -54,7 +56,19 @@ function UserRegisterPage() {
           <label>Shipping address (optional)</label>
           <textarea placeholder="Full delivery address" value={form.address} onChange={set('address')} rows={3} />
           <label>Password</label>
-          <input type="password" placeholder="Choose a password" value={form.password} onChange={set('password')} required />
+          <div className="password-wrapper">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Choose a password"
+              value={form.password}
+              onChange={set('password')} required />
+            <span
+              className="password-toggle-icon"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
           <button type="submit">Create User Account</button>
         </form>
         <p className="auth-footer-link">

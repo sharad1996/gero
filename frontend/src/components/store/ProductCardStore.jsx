@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getProductImageUrl } from '../../utils/productImage';
+import { getColorVariants, isClothesProduct } from '../../utils/productType';
 
 function calcDiscount(price, originalPrice) {
   const mrp = Number(originalPrice || price);
@@ -21,6 +22,8 @@ function ProductCardStore({ product, onAddToCart }) {
   const soldOut = product.is_sold_out || product.stock <= 0;
   const rating = Number(product.rating || 4.5).toFixed(1);
   const reviews = product.review_count || 0;
+  const colorVariants = getColorVariants(product);
+  const showColorSwatches = isClothesProduct(product) && colorVariants.length > 1;
 
   const showPrev = () => setActiveIndex((i) => (i - 1 + images.length) % images.length);
   const showNext = () => setActiveIndex((i) => (i + 1) % images.length);
@@ -73,6 +76,19 @@ function ProductCardStore({ product, onAddToCart }) {
         </div>
 
         <h3 className="store-product-title">{product.title}</h3>
+
+        {showColorSwatches && (
+          <div className="store-card-colors" aria-label="Available colors">
+            {colorVariants.slice(0, 6).map((variant) => (
+              <span key={variant.id} className="store-card-color-swatch" title={variant.color_label || ''}>
+                <img src={getProductImageUrl(variant)} alt="" />
+              </span>
+            ))}
+            {colorVariants.length > 6 && (
+              <span className="store-card-color-more">+{colorVariants.length - 6}</span>
+            )}
+          </div>
+        )}
 
         {soldOut ? (
           <button type="button" className="store-add-btn sold-out" disabled>

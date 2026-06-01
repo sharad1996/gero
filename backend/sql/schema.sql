@@ -47,8 +47,20 @@ CREATE TABLE IF NOT EXISTS products (
   product_sub_type VARCHAR(80),
   is_sold_out BOOLEAN NOT NULL DEFAULT false,
   is_featured BOOLEAN NOT NULL DEFAULT false,
+  variant_group_id INTEGER,
+  color_label VARCHAR(60),
   created_at TIMESTAMP DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS product_variant_groups (
+  id SERIAL PRIMARY KEY,
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+ALTER TABLE products
+  ADD CONSTRAINT products_variant_group_fkey
+  FOREIGN KEY (variant_group_id) REFERENCES product_variant_groups(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS orders (
   id SERIAL PRIMARY KEY,
@@ -70,8 +82,9 @@ CREATE TABLE IF NOT EXISTS cart_items (
   organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
   quantity INTEGER NOT NULL CHECK (quantity > 0),
+  selected_size VARCHAR(20) NOT NULL DEFAULT '',
   updated_at TIMESTAMP DEFAULT NOW(),
-  UNIQUE (user_id, product_id)
+  UNIQUE (user_id, product_id, selected_size)
 );
 
 CREATE TABLE IF NOT EXISTS order_items (

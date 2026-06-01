@@ -1,4 +1,6 @@
 const db = require('../config/db');
+const { mapProductRow } = require('../utils/productHelpers');
+const { attachVariantsToProducts } = require('./productVariantController');
 
 const parseArrayField = (value) => {
   if (!value) return [];
@@ -90,7 +92,7 @@ const listProductsQuery = async (organizationId, query) => {
     allParams
   );
 
-  return products.rows;
+  return products.rows.map(mapProductRow);
 };
 
 const createProduct = async (req, res) => {
@@ -114,6 +116,7 @@ const createProduct = async (req, res) => {
     productSubType,
     isSoldOut,
     isFeatured,
+    colorLabel,
   } = req.body;
 
   if (!title || !category || !price) {
@@ -135,8 +138,9 @@ const createProduct = async (req, res) => {
       `INSERT INTO products
        (organization_id, product_type, title, description, category, price, stock, image_urls,
         original_price, best_price, rating, review_count, badge, sizes, colors, fabric,
-        character_name, pattern_type, pattern_coverage, product_sub_type, is_sold_out, is_featured)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+        character_name, pattern_type, pattern_coverage, product_sub_type, is_sold_out, is_featured,
+        color_label)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
        RETURNING *`,
       [
         req.user.organizationId,
@@ -161,6 +165,7 @@ const createProduct = async (req, res) => {
         productSubType || null,
         isSoldOut === 'true' || isSoldOut === true,
         isFeatured === 'true' || isFeatured === true,
+        colorLabel?.trim() || null,
       ]
     );
 
@@ -172,7 +177,8 @@ const createProduct = async (req, res) => {
 
 const listProductsForOrganization = async (req, res) => {
   try {
-    const products = await listProductsQuery(req.user.organizationId, req.query);
+    const rows = await listProductsQuery(req.user.organizationId, req.query);
+    const products = await attachVariantsToProducts(req.user.organizationId, rows);
     return res.json({ products, count: products.length });
   } catch (error) {
     return res.status(500).json({ message: 'Server error', error: error.message });
@@ -189,7 +195,8 @@ const listPublicProductsByOrgCode = async (req, res) => {
       return res.status(404).json({ message: 'Organization not found' });
     }
 
-    const products = await listProductsQuery(organization.rows[0].id, req.query);
+    const rows = await listProductsQuery(organization.rows[0].id, req.query);
+    const products = await attachVariantsToProducts(organization.rows[0].id, rows);
     return res.json({ products, count: products.length });
   } catch (error) {
     return res.status(500).json({ message: 'Server error', error: error.message });

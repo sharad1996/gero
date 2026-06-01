@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 const parseResponse = async (response) => {
   const contentType = response.headers.get('content-type') || '';
@@ -136,19 +136,20 @@ export const api = {
     });
     return parseResponse(response);
   },
-  updateCartItem: async (token, productId, quantity) => {
+  updateCartItem: async (token, productId, quantity, selectedSize = '') => {
     const response = await fetch(`${API_BASE}/cart/items/${productId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ quantity }),
+      body: JSON.stringify({ quantity, selectedSize }),
     });
     return parseResponse(response);
   },
-  removeCartItem: async (token, productId) => {
-    const response = await fetch(`${API_BASE}/cart/items/${productId}`, {
+  removeCartItem: async (token, productId, selectedSize = '') => {
+    const params = selectedSize ? `?selectedSize=${encodeURIComponent(selectedSize)}` : '';
+    const response = await fetch(`${API_BASE}/cart/items/${productId}${params}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -165,10 +166,46 @@ export const api = {
     });
     return parseResponse(response);
   },
+  createRazorpayOrder: async (token, payload) => {
+    const response = await fetch(`${API_BASE}/payments/razorpay/create-order`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    return parseResponse(response);
+  },
+  verifyRazorpayPayment: async (token, payload) => {
+    const response = await fetch(`${API_BASE}/payments/razorpay/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    return parseResponse(response);
+  },
   deleteProduct: async (token, productId) => {
     const response = await fetch(`${API_BASE}/products/${productId}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
+    });
+    return parseResponse(response);
+  },
+  getProductDetail: async (token, productId) => {
+    const response = await fetch(`${API_BASE}/products/${productId}/detail`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return parseResponse(response);
+  },
+  createColorVariant: async (token, productId, formData) => {
+    const response = await fetch(`${API_BASE}/products/${productId}/variants`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
     });
     return parseResponse(response);
   },

@@ -1,13 +1,20 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api';
 import { STORE_NAV } from '../../store/constants';
+import { useDebounce } from '../../hooks/useDebounce';
 import '../../styles/store-header.css';
+
+const SEARCH_DEBOUNCE_MS = 400;
 
 function StoreHeader({ user, token, cartVersion = 0, onLogout }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const [cartCount, setCartCount] = useState(0);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const debouncedSearch = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
+  const skipDebounceNav = useRef(true);
   const [accountOpen, setAccountOpen] = useState(false);
 
   useEffect(() => {
@@ -29,11 +36,44 @@ function StoreHeader({ user, token, cartVersion = 0, onLogout }) {
     };
   }, [token, cartVersion]);
 
+  useEffect(() => {
+    setSearch(searchParams.get('search') || '');
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (skipDebounceNav.current) {
+      skipDebounceNav.current = false;
+      return;
+    }
+
+    const current = searchParams.get('search') || '';
+    if (debouncedSearch === current) return;
+
+    const params = new URLSearchParams(searchParams);
+    if (debouncedSearch) {
+      params.set('search', debouncedSearch);
+    } else {
+      params.delete('search');
+    }
+
+    const qs = params.toString();
+    const target = qs ? `/shop?${qs}` : '/shop';
+
+    if (location.pathname.startsWith('/shop')) {
+      navigate(target, { replace: true });
+    } else if (debouncedSearch) {
+      navigate(target);
+    }
+  }, [debouncedSearch]);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = search.trim();
-    if (q) navigate(`/shop?search=${encodeURIComponent(q)}`);
-    else navigate('/shop');
+    const params = new URLSearchParams(searchParams);
+    if (q) params.set('search', q);
+    else params.delete('search');
+    const qs = params.toString();
+    navigate(qs ? `/shop?${qs}` : '/shop');
   };
 
   return (

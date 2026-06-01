@@ -22,8 +22,8 @@
   z-index: 0;
 }
 
-.auth-hub-page > *,
-.auth-page > * {
+.auth-hub-page>*,
+.auth-page>* {
   position: relative;
   z-index: 1;
 }
@@ -238,4 +238,32 @@
 .auth-badge.user {
   background: var(--color-accent-soft);
   color: var(--veirdo-green-dark);
+}
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 45px;
+}
+
+.password-toggle-icon {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #777;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.password-toggle-icon:hover {
+  color: #111;
 }

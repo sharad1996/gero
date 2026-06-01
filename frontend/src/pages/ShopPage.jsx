@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import AddToCartDialog from '../components/store/AddToCartDialog';
 import ProductCardStore from '../components/store/ProductCardStore';
 import ShopFilters from '../components/store/ShopFilters';
 import ShopFooter from '../components/store/ShopFooter';
@@ -31,6 +33,7 @@ function ShopPage({ token, onCartChange }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [filterConfig, setFilterConfig] = useState([]);
+  const [cartDialogProduct, setCartDialogProduct] = useState(null);
 
   useEffect(() => {
     if (!token) return;
@@ -66,17 +69,16 @@ function ShopPage({ token, onCartChange }) {
     if (token) loadProducts();
   }, [token, loadProducts]);
 
-  const handleAddToCart = async (product) => {
+  const openAddToCartDialog = (product) => {
     setError('');
-    setMessage('');
-    try {
-      await api.addToCart(token, { productId: product.id, quantity: 1 });
-      setMessage(`Added "${product.title}" to cart`);
-      onCartChange?.();
-      loadProducts();
-    } catch (err) {
-      setError(err.message);
-    }
+    setCartDialogProduct(product);
+  };
+
+  const handleAddedFromDialog = (product) => {
+    setMessage(`Added "${product.title}" to cart`);
+    toast.success(`${product.title} added to cart`);
+    onCartChange?.();
+    loadProducts();
   };
 
   return (
@@ -129,7 +131,11 @@ function ShopPage({ token, onCartChange }) {
               ) : (
                 <div className="store-products-grid">
                   {products.map((product) => (
-                    <ProductCardStore key={product.id} product={product} onAddToCart={handleAddToCart} />
+                    <ProductCardStore
+                      key={product.id}
+                      product={product}
+                      onAddToCart={openAddToCartDialog}
+                    />
                   ))}
                 </div>
               )}
@@ -142,6 +148,14 @@ function ShopPage({ token, onCartChange }) {
       </section>
 
       <ShopFooter />
+
+      <AddToCartDialog
+        open={Boolean(cartDialogProduct)}
+        product={cartDialogProduct}
+        token={token}
+        onClose={() => setCartDialogProduct(null)}
+        onAdded={handleAddedFromDialog}
+      />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { isTokenValid } from '../utils/session';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import '../styles/auth.css';
 
 const initialLogin = { organizationCode: '', email: '', password: '' };
@@ -12,6 +13,7 @@ function AdminLoginPage({ onAuthSuccess, session }) {
   const [loginData, setLoginData] = useState(initialLogin);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const alreadyAdmin =
     session?.token && session?.user?.role === 'admin' && isTokenValid(session.token);
@@ -72,14 +74,22 @@ function AdminLoginPage({ onAuthSuccess, session }) {
             required
           />
           <label htmlFor="admin-pass">Password</label>
-          <input
-            id="admin-pass"
-            type="password"
-            placeholder="Your password"
-            value={loginData.password}
-            onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-            required
-          />
+          <div className="password-wrapper">
+            <input
+              id="admin-pass"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Your password"
+              value={loginData.password}
+              onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+              required
+            />
+            <span
+              className="password-toggle-icon"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
           <button type="submit">Sign in as Admin</button>
         </form>
         <p className="auth-footer-link">

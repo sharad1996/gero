@@ -2,15 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { PAYMENT_OPTIONS } from '../constants/paymentOptions';
+import { loadRazorpayScript, openRazorpayCheckout } from '../utils/razorpayCheckout';
 import '../styles/checkout.css';
 
 const ADDRESS_KEY = 'shipping_address';
+const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID || '';
 
 function CheckoutPage({ token, onCartChange }) {
   const navigate = useNavigate();
   const [cart, setCart] = useState({ items: [], total: 0, count: 0 });
+  const [profile, setProfile] = useState(null);
   const [address, setAddress] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,6 +23,7 @@ function CheckoutPage({ token, onCartChange }) {
     const load = async () => {
       try {
         const profileData = await api.getMyProfile(token);
+        setProfile(profileData.profile || null);
         const profileAddr = profileData.profile?.address;
         const stored = sessionStorage.getItem(ADDRESS_KEY);
         setAddress(profileAddr || stored || '');
@@ -36,6 +40,46 @@ function CheckoutPage({ token, onCartChange }) {
     load();
   }, [token]);
 
+  const finishOrder = (data) => {
+    sessionStorage.setItem(ADDRESS_KEY, address.trim());
+    setMessage(data.message || 'Order placed successfully');
+    onCartChange?.();
+    setTimeout(() => navigate('/orders'), 800);
+  };
+
+  const handleCodCheckout = async () => {
+    const data = await api.checkout(token, { address: address.trim(), paymentMethod: 'cod' });
+    finishOrder(data);
+  };
+
+  const handleRazorpayCheckout = async () => {
+    if (!RAZORPAY_KEY_ID) {
+      throw new Error('Razorpay Key ID missing. Add VITE_RAZORPAY_KEY_ID to frontend/.env');
+    }
+
+    await loadRazorpayScript();
+
+    const orderData = await api.createRazorpayOrder(token, { address: address.trim() });
+    const keyId = orderData.keyId || RAZORPAY_KEY_ID;
+
+    const paymentIds = await openRazorpayCheckout({
+      keyId,
+      razorpayOrderId: orderData.razorpayOrderId,
+      amount: orderData.amount,
+      currency: orderData.currency,
+      name: profile?.organization_name || 'Store',
+      description: `Order · ${cart.count} item(s)`,
+      prefill: {
+        name: profile?.full_name || '',
+        email: profile?.email || '',
+        contact: profile?.phone || '',
+      },
+    });
+
+    const data = await api.verifyRazorpayPayment(token, paymentIds);
+    finishOrder(data);
+  };
+
   const handleCheckout = async (event) => {
     event.preventDefault();
     setError('');
@@ -50,12 +94,11 @@ function CheckoutPage({ token, onCartChange }) {
     }
     setBusy(true);
     try {
-      await new Promise((r) => setTimeout(r, 450));
-      const data = await api.checkout(token, { address: address.trim(), paymentMethod });
-      sessionStorage.setItem(ADDRESS_KEY, address.trim());
-      setMessage(data.message || 'Order placed successfully');
-      onCartChange?.();
-      setTimeout(() => navigate('/orders'), 800);
+      if (paymentMethod === 'razorpay') {
+        await handleRazorpayCheckout();
+      } else {
+        await handleCodCheckout();
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -75,7 +118,9 @@ function CheckoutPage({ token, onCartChange }) {
   return (
     <section className="checkout-page main-content">
       <h1 className="page-title">Payment</h1>
-      <p className="page-lead">Choose a payment method. This is a local demo — no real charges.</p>
+      <p className="page-lead">
+        Pay online securely with Razorpay, or choose cash on delivery.
+      </p>
       {message && <p className="ok-text flash-msg">{message}</p>}
       {error && <p className="error-text flash-msg">{error}</p>}
 
@@ -100,6 +145,11 @@ function CheckoutPage({ token, onCartChange }) {
               </label>
             ))}
           </fieldset>
+          {paymentMethod === 'razorpay' && !RAZORPAY_KEY_ID && (
+            <p className="error-text small">
+              Add <code>VITE_RAZORPAY_KEY_ID</code> in <code>frontend/.env</code> (see .env.example).
+            </p>
+          )}
           <label htmlFor="checkout-address">Delivery address</label>
           <textarea
             id="checkout-address"
@@ -137,7 +187,11 @@ function CheckoutPage({ token, onCartChange }) {
               Back to cart
             </Link>
             <button type="submit" className="primary-btn" disabled={busy}>
-              {busy ? 'Processing…' : 'Place order'}
+              {busy
+                ? 'Processing…'
+                : paymentMethod === 'razorpay'
+                  ? 'Pay with Razorpay'
+                  : 'Place order'}
             </button>
           </div>
         </aside>
